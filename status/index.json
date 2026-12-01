@@ -1,6 +1,22 @@
 {
-  "generated_at": "2026-12-01T14:25:50.482Z",
+  "generated_at": "2026-12-01T20:55:37.779Z",
   "runs": [
+    {
+      "repo": "craftty-org/automata",
+      "workflow": "craftty-bot-stale",
+      "run_id": "46743144302",
+      "run_number": 4,
+      "event": "schedule",
+      "ref": "refs/heads/main",
+      "sha": "7dc74b233a2e70f75f9d6ef6bc129d567b973c50",
+      "status": "in_progress",
+      "conclusion": "",
+      "actor": "prjctimg",
+      "html_url": "https://github.com/craftty-org/automata/actions/runs/46743144302",
+      "created_at": "2026-12-01T20:55:37.505Z",
+      "updated_at": "2026-12-01T20:55:37.505Z",
+      "path": "status/runs/craftty-org_automata/46743144302.json"
+    },
     {
       "repo": "craftty-org/gtm",
       "workflow": "gtm-ci",
