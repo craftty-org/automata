@@ -1,0 +1,16 @@
+{
+  "repo": "craftty-org/automata",
+  "workflow": "craftty-bot-stale",
+  "run_id": "48349849023",
+  "run_attempt": 1,
+  "run_number": 11,
+  "event": "schedule",
+  "ref": "refs/heads/main",
+  "sha": "46bdb837a929a6e4d50ad6d45317b36f3f0e8a02",
+  "status": "in_progress",
+  "conclusion": "",
+  "actor": "prjctimg",
+  "html_url": "https://github.com/craftty-org/automata/actions/runs/48349849023",
+  "created_at": "2026-12-09T16:30:20.147Z",
+  "updated_at": "2026-12-09T16:30:20.147Z"
+}
