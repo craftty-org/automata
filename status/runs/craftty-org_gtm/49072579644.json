@@ -1,0 +1,16 @@
+{
+  "repo": "craftty-org/gtm",
+  "workflow": "gtm-ci",
+  "run_id": "49072579644",
+  "run_attempt": 1,
+  "run_number": 50,
+  "event": "push",
+  "ref": "refs/heads/dev",
+  "sha": "93e95a31ac4495ab7b17384ad68ad509e6db5726",
+  "status": "in_progress",
+  "conclusion": "",
+  "actor": "prjctimg",
+  "html_url": "https://github.com/craftty-org/automata/actions/runs/49072579644",
+  "created_at": "2026-12-13T05:38:03.741Z",
+  "updated_at": "2026-12-13T05:38:03.741Z"
+}
