@@ -1,6 +1,22 @@
 {
-  "generated_at": "2026-12-13T17:24:46.882Z",
+  "generated_at": "2026-12-13T17:27:03.006Z",
   "runs": [
+    {
+      "repo": "craftty-org/gtm",
+      "workflow": "gtm-ci",
+      "run_id": "49140414391",
+      "run_number": 60,
+      "event": "push",
+      "ref": "refs/tags/nightly",
+      "sha": "7fb2b5ffe9b216cca0f4d8a2d6bc4413a0181b62",
+      "status": "in_progress",
+      "conclusion": "",
+      "actor": "prjctimg",
+      "html_url": "https://github.com/craftty-org/automata/actions/runs/49140414391",
+      "created_at": "2026-12-13T17:27:02.973Z",
+      "updated_at": "2026-12-13T17:27:02.973Z",
+      "path": "status/runs/craftty-org_gtm/49140414391.json"
+    },
     {
       "repo": "craftty-org/gtm",
       "workflow": "gtm-clippy-fix",
