@@ -137,11 +137,6 @@ jobs:
         # `nightly` flag to branch on there. It is computed here instead, where
         # the flag is already known, and the `build` job reads it back with
         # `fromJSON`.
-        #
-        # A nightly builds only the two targets the maintainer actually tests
-        # on — Debian 12 arm64 and Termux. The other six are kept in the list
-        # below and are still built for a stable release, so re-enabling one is
-        # a one-word edit to `nightly_keep` and nothing else.
         env:
           NIGHTLY: ${{ steps.set-tag.outputs.nightly }}
         run: |
@@ -164,21 +159,13 @@ jobs:
             {"os":"ubuntu-24.04-arm","platform":"aarch64-linux-musl","container":null,"family":"musl","link_override":"-C linker=gcc","mold_arg":"-C link-arg=-fuse-ld=mold"},
             {"os":"windows-latest","platform":"x86_64-windows","container":null,"family":"windows","link_override":null,"mold_arg":null}
           ]'
-          # Nightly targets. Debian 12 arm64 is the maintainer's test machine and
-          # Termux is the phone. Add a platform here to build it on nightlies.
-          nightly_keep='["aarch64-linux","aarch64-android"]'
-          if [[ "$NIGHTLY" == "true" ]]; then
-            matrix="$(jq -c --argjson keep "$nightly_keep" \
-              '[.[] | select(.platform as $p | $keep | index($p))]' <<<"$all")"
-          else
-            matrix="$(jq -c '.' <<<"$all")"
-          fi
+          matrix="$(jq -c '.' <<<"$all")"
           count="$(jq 'length' <<<"$matrix")"
           if [[ "$count" -eq 0 ]]; then
-            echo "::error::nightly_keep matched no platform" >&2
+            echo "::error::release matrix is empty" >&2
             exit 1
           fi
-          echo "building $count target(s): $(jq -r '[.[].platform]|join(", ")' <<<"$matrix")"
+          echo "building $count target(s) ($NIGHTLY nightly): $(jq -r '[.[].platform]|join(", ")' <<<"$matrix")"
           echo "matrix=${matrix}" >> "$GITHUB_OUTPUT"
 
       - name: Validate release version
