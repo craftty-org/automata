@@ -1,0 +1,16 @@
+{
+  "repo": "craftty-org/gtw",
+  "workflow": "gtw-ci",
+  "run_id": "49588782069",
+  "run_attempt": 1,
+  "run_number": 20,
+  "event": "push",
+  "ref": "refs/heads/dev",
+  "sha": "7e4606150acb27b6e4f9c54848aa287cce334366",
+  "status": "in_progress",
+  "conclusion": "",
+  "actor": "Vaishnav-Sabari-Girish",
+  "html_url": "https://github.com/craftty-org/automata/actions/runs/49588782069",
+  "created_at": "2026-12-15T16:24:31.514Z",
+  "updated_at": "2026-12-15T16:24:31.514Z"
+}
