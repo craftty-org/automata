@@ -71,8 +71,8 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libasound2-dev
       - run: cargo fmt --check
-      - run: cargo clippy --workspace --all-targets --features gtm/mpris,gtmd/mpris,gtmd/youtube -- -D warnings
-      - run: cargo test --workspace --no-fail-fast --features gtm/mpris,gtmd/mpris,gtmd/youtube
+      - run: cargo clippy --workspace --all-targets --features mpris -- -D warnings
+      - run: cargo test --workspace --no-fail-fast --features mpris
 
   pulseaudio:
     needs: status-start
@@ -90,8 +90,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Install ALSA headers (Linux)
         run: sudo apt-get update && sudo apt-get install -y libasound2-dev
-      - run: cargo clippy --workspace --all-targets --features gtm/mpris,gtm/pulseaudio,gtmd/mpris,gtmd/youtube,gtmd/pulseaudio -- -D warnings
-      - run: cargo test --workspace --features pulseaudio,gtm/mpris,gtmd/mpris,gtmd/youtube --no-fail-fast
+      - run: cargo clippy --workspace --all-targets --features mpris,pulseaudio -- -D warnings
+      - run: cargo test --workspace --no-fail-fast --features mpris,pulseaudio
 
   status-finish:
     if: always()

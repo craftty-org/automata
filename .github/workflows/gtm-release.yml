@@ -329,19 +329,19 @@ jobs:
 
       - name: Build release binaries
         if: matrix.family != 'android' && matrix.family != 'musl' && matrix.family != 'arch-arm' && matrix.family != 'windows'
-        run: cargo build --release -p gtm --features mpris && cargo build --release -p gtmd --features mpris,youtube
+        run: cargo build --release -p gtm --features mpris
 
       - name: Build release binaries (Windows)
         if: matrix.family == 'windows'
         shell: bash
-        run: cargo build --release -p gtm && cargo build --release -p gtmd
+        run: cargo build --release -p gtm
 
       - name: Assert glibc compatibility (<= 2.36)
         if: matrix.family == 'debian'
         shell: bash
         run: |
           set -euo pipefail
-          for bin in target/release/gtm target/release/gtmd; do
+          for bin in target/release/gtm; do
             max="$(objdump -T "$bin" | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1 || true)"
             echo "$bin requires ${max:-<no glibc symbols>}"
             if [ -z "$max" ] || ! dpkg --compare-versions "${max#GLIBC_}" le 2.36; then
@@ -359,7 +359,6 @@ jobs:
       - name: Clean Android ELF sections
         if: matrix.family == 'android'
         run: |
-          termux-elf-cleaner/build/termux-elf-cleaner target/aarch64-linux-android/release/gtmd
           termux-elf-cleaner/build/termux-elf-cleaner target/aarch64-linux-android/release/gtm
 
       - name: Generate manpages (pandoc)
@@ -386,10 +385,8 @@ jobs:
         run: |
           if [[ "${{ matrix.family }}" == "windows" ]]; then
             cargo build --release --quiet -p gtm
-            cargo build --release --quiet -p gtmd
           else
             cargo build --release --quiet -p gtm --features mpris
-            cargo build --release --quiet -p gtmd --features mpris,youtube
           fi
           ./scripts/build/completions.sh "$(pwd)/artifacts"
 
@@ -409,10 +406,8 @@ jobs:
             "$root/bin" "$root/man/man1" "$root/completions" \
             "$root/systemd" "$root/desktop" "$root/icons"
           cp target/release/gtm  "$root/bin/"
-          cp target/release/gtmd "$root/bin/"
           cp artifacts/man/*.1        "$root/man/man1/"
           cp artifacts/completions/*  "$root/completions/"
-          cp dist/gtmd.service  "$root/systemd/"
           cp dist/gtm.desktop   "$root/desktop/"
           cp assets/gtm.svg     "$root/icons/"
           cp LICENSE            "$root/"
@@ -431,10 +426,8 @@ jobs:
             "$root/bin" "$root/man/man1" "$root/completions" \
             "$root/systemd" "$root/desktop" "$root/icons"
           cp target/release/gtm  "$root/bin/"
-          cp target/release/gtmd "$root/bin/"
           cp artifacts/man/*.1        "$root/man/man1/"
           cp artifacts/completions/*  "$root/completions/"
-          cp dist/gtmd.service  "$root/systemd/"
           cp dist/gtm.desktop   "$root/desktop/"
           cp assets/gtm.svg     "$root/icons/"
           cp LICENSE            "$root/"
@@ -449,7 +442,6 @@ jobs:
           root="gtm-aarch64-android"
           mkdir -p release-assets "$root/bin" "$root/man/man1" "$root/completions"
           cp target/aarch64-linux-android/release/gtm  "$root/bin/"
-          cp target/aarch64-linux-android/release/gtmd "$root/bin/"
           cp artifacts/man/*.1       "$root/man/man1/"
           cp artifacts/completions/* "$root/completions/"
           cp install.sh uninstall.sh              "$root/"
@@ -464,7 +456,6 @@ jobs:
           root="gtm-${platform}"
           mkdir -p release-assets "$root/bin" "$root/man/man1" "$root/completions"
           cp target/release/gtm.exe  "$root/bin/"
-          cp target/release/gtmd.exe "$root/bin/"
           cp artifacts/man/*.1       "$root/man/man1/" 2>/dev/null || true
           cp artifacts/completions/* "$root/completions/" 2>/dev/null || true
           cp LICENSE "$root/"
@@ -481,8 +472,6 @@ jobs:
           mkdir -p gtm/deb-assets/man gtm/deb-assets/completions
           cp artifacts/man/* gtm/deb-assets/man/
           cp artifacts/completions/* gtm/deb-assets/completions/
-          cp target/release/gtmd gtm/deb-assets/gtmd
-          cp dist/gtmd.service gtm/deb-assets/
           cp dist/gtm.desktop gtm/deb-assets/
           cp assets/gtm.svg gtm/deb-assets/
           cargo deb --package gtm
@@ -515,19 +504,12 @@ jobs:
             stage/usr/share/icons/hicolor/scalable/apps \
             stage/usr/share/licenses/gtm
           cp target/release/gtm  stage/usr/bin/
-          cp target/release/gtmd stage/usr/bin/
-          cp dist/gtmd.service stage/usr/lib/systemd/user/
           cp artifacts/man/*.1 stage/usr/share/man/man1/
           cp artifacts/completions/gtm.bash  stage/usr/share/bash-completion/completions/gtm
-          cp artifacts/completions/gtmd.bash stage/usr/share/bash-completion/completions/gtmd
           cp artifacts/completions/_gtm  stage/usr/share/zsh/site-functions/_gtm
-          cp artifacts/completions/_gtmd stage/usr/share/zsh/site-functions/_gtmd
           cp artifacts/completions/gtm.fish  stage/usr/share/fish/vendor_completions.d/
-          cp artifacts/completions/gtmd.fish stage/usr/share/fish/vendor_completions.d/
           cp artifacts/completions/gtm.elv  stage/usr/share/elvish/lib/
-          cp artifacts/completions/gtmd.elv stage/usr/share/elvish/lib/
           cp artifacts/completions/gtm.ps1  stage/usr/share/powershell/Modules/
-          cp artifacts/completions/gtmd.ps1 stage/usr/share/powershell/Modules/
           cp dist/gtm.desktop stage/usr/share/applications/
           cp assets/gtm.svg stage/usr/share/icons/hicolor/scalable/apps/
           cp LICENSE stage/usr/share/licenses/gtm/
@@ -564,19 +546,12 @@ jobs:
             stage/usr/share/icons/hicolor/scalable/apps \
             stage/usr/share/licenses/gtm
           cp target/release/gtm  stage/usr/bin/
-          cp target/release/gtmd stage/usr/bin/
-          cp dist/gtmd.service stage/usr/lib/systemd/user/
           cp artifacts/man/*.1 stage/usr/share/man/man1/
           cp artifacts/completions/gtm.bash  stage/usr/share/bash-completion/completions/gtm
-          cp artifacts/completions/gtmd.bash stage/usr/share/bash-completion/completions/gtmd
           cp artifacts/completions/_gtm  stage/usr/share/zsh/site-functions/_gtm
-          cp artifacts/completions/_gtmd stage/usr/share/zsh/site-functions/_gtmd
           cp artifacts/completions/gtm.fish  stage/usr/share/fish/vendor_completions.d/
-          cp artifacts/completions/gtmd.fish stage/usr/share/fish/vendor_completions.d/
           cp artifacts/completions/gtm.elv  stage/usr/share/elvish/lib/
-          cp artifacts/completions/gtmd.elv stage/usr/share/elvish/lib/
           cp artifacts/completions/gtm.ps1  stage/usr/share/powershell/Modules/
-          cp artifacts/completions/gtmd.ps1 stage/usr/share/powershell/Modules/
           cp dist/gtm.desktop stage/usr/share/applications/
           cp assets/gtm.svg stage/usr/share/icons/hicolor/scalable/apps/
           cp LICENSE stage/usr/share/licenses/gtm/
@@ -619,9 +594,8 @@ jobs:
           version="${{ needs.tag.outputs.version }}"
           files="target/aarch64-linux-android/termux-pkg/files"
           mkdir -p "$files/bin" "$files/share/man/man1"
-          cp target/aarch64-linux-android/release/gtmd "$files/bin/"
           cp target/aarch64-linux-android/release/gtm  "$files/bin/"
-          cp artifacts/man/gtm.1 artifacts/man/gtmd.1 artifacts/man/gtmd-ipc.1 "$files/share/man/man1/"
+          cp artifacts/man/gtm.1 "$files/share/man/man1/"
           termux-create-package \
             --pkg-version "$version" \
             --pkg-arch aarch64 \
@@ -815,15 +789,15 @@ jobs:
           [ -f gtm-debian-12-x86_64.tar.gz ] || { echo "::error::x86_64-linux archive not found (bench uses the Debian 12 glibc build)" >&2; exit 1; }
           tar xzf gtm-debian-12-x86_64.tar.gz
           mkdir -p bench-bins
-          cp gtm-debian-12-x86_64/bin/gtm gtm-debian-12-x86_64/bin/gtmd bench-bins/
-          chmod +x bench-bins/gtm bench-bins/gtmd
+          cp gtm-debian-12-x86_64/bin/gtm bench-bins/
+          chmod +x bench-bins/gtm
           ls -l bench-bins/
 
       - name: Collect benchmark results
         shell: bash
         env:
           GTM_BIN: bench-bins/gtm
-          GTMD_BIN: bench-bins/gtmd
+          # gtmd is built/released from craftty-org/gtmd
           TARGET_SHA: ${{ github.event.client_payload.sha }}
         run: |
           set -euo pipefail
@@ -919,11 +893,7 @@ jobs:
           fi
 
       - name: Publish crates
-        # Both crates, in dependency order. Publishing only `gtm` left crates.io
-        # with a `gtmd 0.2.83` beside a `gtm 0.2.84`, so anyone depending on the
-        # daemon by version got a crate that could not resolve the library that
-        # was actually published. `gtmd` depends on `gtm`, so `gtm` goes first
-        # and the retry below covers the index not having caught up yet.
+        # gtmd is published from its own repository (craftty-org/gtmd).
         run: scripts/build/publish.sh
 
 
