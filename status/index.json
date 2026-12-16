@@ -1,6 +1,22 @@
 {
-  "generated_at": "2026-12-16T12:19:13.617Z",
+  "generated_at": "2026-12-16T12:20:13.167Z",
   "runs": [
+    {
+      "repo": "craftty-org/gtw",
+      "workflow": "gtw-ci",
+      "run_id": "49795058071",
+      "run_number": 25,
+      "event": "push",
+      "ref": "refs/tags/nightly",
+      "sha": "87b83be129ce5eef4412ab9927588989ec7eb44a",
+      "status": "in_progress",
+      "conclusion": "",
+      "actor": "prjctimg",
+      "html_url": "https://github.com/craftty-org/automata/actions/runs/49795058071",
+      "created_at": "2026-12-16T12:20:13.124Z",
+      "updated_at": "2026-12-16T12:20:13.124Z",
+      "path": "status/runs/craftty-org_gtw/49795058071.json"
+    },
     {
       "repo": "craftty-org/gtw",
       "workflow": "gtw-ci",
