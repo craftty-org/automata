@@ -65,16 +65,6 @@ jobs:
           fetch-depth: 0
       - name: Check crate version alignment
         run: bash scripts/build/check-versions.sh
-      - name: Checkout gtm-core
-        uses: actions/checkout@v7
-        with:
-          repository: craftty-org/gtm-core
-          path: gtm-core
-      - name: Use local gtm-core
-        run: |
-          mkdir -p .cargo
-          printf '[patch.crates-io]\ngtm-core = { path = "gtm-core" }\n' > .cargo/config.toml
-
       - uses: Swatinem/rust-cache@v2
       - uses: dtolnay/rust-toolchain@stable
       - name: Install ALSA headers (Linux)
