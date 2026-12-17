@@ -1,0 +1,16 @@
+{
+  "repo": "craftty-org/gtm",
+  "workflow": "gtm-release",
+  "run_id": "49979570454",
+  "run_attempt": 1,
+  "run_number": 47,
+  "event": "push",
+  "ref": "refs/heads/dev",
+  "sha": "fdb56ca947049b7430d3f219772220b84f3c2869",
+  "status": "in_progress",
+  "conclusion": "",
+  "actor": "Vaishnav-Sabari-Girish",
+  "html_url": "https://github.com/craftty-org/automata/actions/runs/49979570454",
+  "created_at": "2026-12-17T04:56:18.704Z",
+  "updated_at": "2026-12-17T04:56:18.704Z"
+}
