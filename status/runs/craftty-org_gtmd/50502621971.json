@@ -1,0 +1,16 @@
+{
+  "repo": "craftty-org/gtmd",
+  "workflow": "gtmd-release",
+  "run_id": "50502621971",
+  "run_attempt": 1,
+  "run_number": 54,
+  "event": "push",
+  "ref": "refs/tags/v0.3.5",
+  "sha": "adba4a3f8d6d04b18aa4817dfb23cdb5ec719e98",
+  "status": "in_progress",
+  "conclusion": "",
+  "actor": "prjctimg",
+  "html_url": "https://github.com/craftty-org/automata/actions/runs/50502621971",
+  "created_at": "2026-12-19T15:06:08.089Z",
+  "updated_at": "2026-12-19T15:06:08.089Z"
+}
