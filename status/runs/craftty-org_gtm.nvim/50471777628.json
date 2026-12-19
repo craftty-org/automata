@@ -1,0 +1,16 @@
+{
+  "repo": "craftty-org/gtm.nvim",
+  "workflow": "gtm-nvim-ci",
+  "run_id": "50471777628",
+  "run_attempt": 1,
+  "run_number": 5,
+  "event": "push",
+  "ref": "refs/heads/main",
+  "sha": "f2c63078daec6852c321a3b038e4155b9ad8885a",
+  "status": "in_progress",
+  "conclusion": "",
+  "actor": "prjctimg",
+  "html_url": "https://github.com/craftty-org/automata/actions/runs/50471777628",
+  "created_at": "2026-12-19T09:38:51.671Z",
+  "updated_at": "2026-12-19T09:38:51.671Z"
+}
