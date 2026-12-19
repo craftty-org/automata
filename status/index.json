@@ -1,6 +1,22 @@
 {
-  "generated_at": "2026-12-19T12:02:43.661Z",
+  "generated_at": "2026-12-19T12:07:28.623Z",
   "runs": [
+    {
+      "repo": "craftty-org/gtmd",
+      "workflow": "gtmd-release",
+      "run_id": "50484953090",
+      "run_number": 47,
+      "event": "push",
+      "ref": "refs/tags/v0.3.5",
+      "sha": "9619afdc3680baf6ef865c3729d88ec0e08c69cf",
+      "status": "in_progress",
+      "conclusion": "",
+      "actor": "prjctimg",
+      "html_url": "https://github.com/craftty-org/automata/actions/runs/50484953090",
+      "created_at": "2026-12-19T12:07:28.365Z",
+      "updated_at": "2026-12-19T12:07:28.365Z",
+      "path": "status/runs/craftty-org_gtmd/50484953090.json"
+    },
     {
       "repo": "craftty-org/gtm",
       "workflow": "gtm-release",
