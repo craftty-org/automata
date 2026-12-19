@@ -466,11 +466,6 @@ jobs:
           set -euo pipefail
           version="${{ needs.tag.outputs.version }}"
           cargo install cargo-deb --locked --version 3.7.0
-          mkdir -p gtm/deb-assets/man gtm/deb-assets/completions
-          cp artifacts/man/* gtm/deb-assets/man/
-          cp artifacts/completions/* gtm/deb-assets/completions/
-          cp dist/gtm.desktop gtm/deb-assets/
-          cp assets/gtm.svg gtm/deb-assets/
           cargo deb --package gtmd
           deb_arch="$(dpkg --print-architecture)"
           case "${{ matrix.platform }}" in
@@ -481,7 +476,6 @@ jobs:
             echo "Built deb: $(basename "$deb") (arch $deb_arch) for ${{ matrix.platform }}"
             mv "$deb" "release-assets/gtmd_${version}_${deb_arch}.deb"
           done
-          rm -rf gtm/deb-assets
           ls -lh release-assets/*.deb
 
       - name: Stage rootfs tree (RPM)
@@ -506,7 +500,7 @@ jobs:
           cp artifacts/completions/gtmd.elv  stage/usr/share/elvish/lib/
           cp artifacts/completions/gtmd.ps1  stage/usr/share/powershell/Modules/
           cp dist/gtmd.service stage/usr/lib/systemd/user/gtmd.service
-          cp LICENSE stage/usr/share/licenses/gtmdd/
+          cp LICENSE stage/usr/share/licenses/gtmd/
 
       - name: Build Fedora/RHEL .rpm
         if: matrix.family == 'debian'
@@ -545,7 +539,7 @@ jobs:
           cp artifacts/completions/gtmd.elv  stage/usr/share/elvish/lib/
           cp artifacts/completions/gtmd.ps1  stage/usr/share/powershell/Modules/
           cp dist/gtmd.service stage/usr/lib/systemd/user/gtmd.service
-          cp LICENSE stage/usr/share/licenses/gtmdd/
+          cp LICENSE stage/usr/share/licenses/gtmd/
 
       - name: Build Arch Linux package
         if: matrix.family == 'arch'
@@ -653,7 +647,7 @@ jobs:
           # The nightly matrix builds a subset of these formats, so at least one
           # of the patterns is expected to be empty on any given run.
           shopt -s nullglob
-          assets=(gtm-*.tar.gz *.deb *.rpm *.pkg.tar.zst *.apk)
+          assets=(gtmd-*.tar.gz gtmd-*.zip *.deb *.rpm *.pkg.tar.zst *.apk)
           if [ ${#assets[@]} -eq 0 ]; then
             echo "(no artifacts found)"
           else
@@ -664,7 +658,7 @@ jobs:
 
       - name: Generate checksums
         run: |
-          sha256sum gtm-* gtm_*.deb | tee checksums.txt
+          sha256sum gtmd-*.tar.gz gtmd-*.zip *.deb *.rpm *.pkg.tar.zst *.apk | tee checksums.txt
 
       - uses: softprops/action-gh-release@v3
         with:
@@ -677,7 +671,8 @@ jobs:
           overwrite_files: true
           body_path: release-notes.md
           files: |
-            gtm-*.tar.gz
+            gtmd-*.tar.gz
+            gtmd-*.zip
             *.deb
             *.rpm
             *.pkg.tar.zst
@@ -690,7 +685,7 @@ jobs:
           GH_TOKEN: ${{ secrets.AUTOMATA_DISPATCH_TOKEN }}
         run: |
           mapfile -t kept < <(
-            ls gtm-*.tar.gz *.deb *.rpm *.pkg.tar.zst *.apk \
+            ls gtmd-*.tar.gz gtmd-*.zip *.deb *.rpm *.pkg.tar.zst *.apk \
               checksums.txt release-notes.md 2>/dev/null | xargs -n1 basename
           )
           gh release view nightly --repo "$TARGET_REPO" --json assets -q '.assets[].name' 2>/dev/null \
@@ -725,7 +720,9 @@ jobs:
     # The old `github.event.client_payload.ref == 'refs/heads/dev' ||` clause is deliberately gone:
     # every dev push *is* a nightly, so keeping it would have made this job
     # unreachable now that nightlies are excluded.
-    if: needs.tag.outputs.skip != 'true' && needs.tag.outputs.nightly == 'false'
+    #
+    # Disabled for gtmd: bench scripts/assets are gtm-specific.
+    if: false
     runs-on: ubuntu-latest
     permissions:
       contents: write
