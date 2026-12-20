@@ -1,0 +1,108 @@
+name: "craftty: gtm-core release"
+
+on:
+  repository_dispatch:
+    types: [gtm-core-release]
+
+# Publishing is not safely cancellable mid-upload; let it run to completion.
+concurrency:
+  group: craftty-gtm-core-release-${{ github.event.client_payload.ref || github.run_id }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  TARGET_REPO: craftty-org/gtm-core
+  TARGET_SHA: ${{ github.event.client_payload.sha }}
+  TARGET_REF: ${{ github.event.client_payload.ref }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: craftty-org/gtm-core
+          ref: ${{ github.event.client_payload.sha || github.event.client_payload.ref }}
+
+      - name: Validate release version
+        env:
+          EVENT_NAME: ${{ github.event.client_payload.event_name }}
+          INPUT_VERSION: ${{ github.event.client_payload.inputs.version }}
+          REF: ${{ github.event.client_payload.ref }}
+        run: |
+          set -euo pipefail
+          manifest_version="$(grep -m1 '^version = ' Cargo.toml | sed 's/^version = "\(.*\)"/\1/')"
+          if [[ "$REF" == refs/tags/* ]]; then
+            expected="${REF#refs/tags/v}"
+          elif [[ -n "${INPUT_VERSION:-}" ]]; then
+            expected="${INPUT_VERSION#v}"
+          else
+            expected="$manifest_version"
+          fi
+          if ! [[ "$expected" =~ ^[0-9][0-9A-Za-z.+~]*$ ]]; then
+            echo "::error::invalid release version '$expected'" >&2
+            exit 1
+          fi
+          if [[ "$expected" != "$manifest_version" ]]; then
+            echo "::error::release version '$expected' does not match Cargo.toml version '$manifest_version'" >&2
+            exit 1
+          fi
+          echo "Publishing gtm-core v${manifest_version} (ref: ${REF:-<none>})"
+
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libasound2-dev
+
+      # Prefer OIDC trusted publishing; fall back to the CRATES_IO API token
+      # when the publisher config is missing on crates.io (mirrors gtmd-release).
+      - uses: rust-lang/crates-io-auth-action@v1
+        id: auth
+        continue-on-error: true
+
+      - name: Set crates.io token
+        run: |
+          if [ -n "${{ steps.auth.outputs.token }}" ]; then
+            echo "CARGO_REGISTRY_TOKEN=${{ steps.auth.outputs.token }}" >> "${GITHUB_ENV}"
+          elif [ -n "${{ secrets.CRATES_IO }}" ]; then
+            echo "CARGO_REGISTRY_TOKEN=${{ secrets.CRATES_IO }}" >> "${GITHUB_ENV}"
+          else
+            echo "::error::no crates.io credentials: trusted publishing unavailable and CRATES_IO secret unset" >&2
+            exit 1
+          fi
+
+      - name: Publish crates
+        run: |
+          set -euo pipefail
+          published=0
+          for attempt in 1 2 3 4 5 6; do
+            set +e
+            out="$(cargo publish -p gtm-core 2>&1)"
+            status=$?
+            set -e
+            if [ "${status}" -eq 0 ]; then
+              echo "   ✓ gtm-core published"
+              published=1
+              break
+            fi
+            if grep -q "already exists" <<<"${out}"; then
+              echo "   ✓ gtm-core version already published, skipping"
+              published=1
+              break
+            fi
+            if grep -Eq "failed to select a version for the requirement|no matching package named" <<<"${out}"; then
+              echo "   · gtm-core: index propagation pending; retrying in 30 s (${attempt}/6)..."
+              sleep 30
+              continue
+            fi
+            echo "${out}" >&2
+            exit 1
+          done
+          if [ "${published}" -ne 1 ]; then
+            echo "gtm-core: not published after 6 attempts" >&2
+            exit 1
+          fi
