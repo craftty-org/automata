@@ -202,6 +202,11 @@ jobs:
     if: needs.tag.outputs.skip != 'true'
     runs-on: ${{ matrix.os }}
     container: ${{ matrix.container }}
+    # macOS hosted runner capacity can be flaky ("runner not acquired"). Keep
+    # the target, but do not block publishing successful artifacts from other
+    # platforms. macOS may be re-run/retried separately.
+    continue-on-error: ${{ matrix.family == 'macos' }}
+    timeout-minutes: ${{ matrix.family == 'macos' && 45 || 120 }}
     env:
       VERGEN_GIT_SHA: ${{ github.event.client_payload.sha }}
       RUSTFLAGS: >-
@@ -608,9 +613,26 @@ jobs:
           path: release-assets/*
           if-no-files-found: error
 
+
+  rerun-failed-macos:
+    needs: [tag, build]
+    if: always() && needs.tag.result == 'success' && needs.tag.outputs.skip != 'true' && needs.build.result == 'failure'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Wait up to 10 minutes then rerun failed macOS jobs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "A build matrix entry failed (likely macOS runner capacity). Waiting 10 minutes before retry..."
+          sleep 600
+          gh run rerun ${{ github.run_id }} --repo ${{ github.repository }} --failed || true
   release:
     needs: [tag, build]
-    if: needs.tag.outputs.skip != 'true'
+    # Publish whatever platform artifacts were produced even if a non-blocking
+    # matrix entry (e.g. macOS runner capacity) failed.
+    if: always() && needs.tag.result == 'success' && needs.tag.outputs.skip != 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
