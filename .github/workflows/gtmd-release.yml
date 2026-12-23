@@ -896,7 +896,7 @@ jobs:
       - name: Close issues mentioned in release
         env:
           GH_TOKEN: ${{ secrets.AUTOMATA_DISPATCH_TOKEN }}
-          REPO: craftty-org/gtm
+          REPO: craftty-org/gtmd
           TAG: ${{ needs.tag.outputs.tag }}
         run: node scripts/bot/close-mentioned-issues.mjs --repo "$REPO" --tag "$TAG"
   status-finish:
